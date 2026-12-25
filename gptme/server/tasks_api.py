@@ -690,7 +690,11 @@ def create_task_conversation(task: Task, workspace: Path | None = None) -> str:
     if task.target_type == "pr" and task.target_repo:
         task_prompt += f"\n\nTarget: Create a PR in {task.target_repo}"
 
-    from .api_v2 import _effective_model, _resolve_prompt_tool_format
+    from .api_v2 import (
+        _effective_model,
+        _invalidate_conversations_cache,
+        _resolve_prompt_tool_format,
+    )
 
     # Create initial system messages
     messages = get_prompt(
@@ -712,6 +716,7 @@ def create_task_conversation(task: Task, workspace: Path | None = None) -> str:
 
     # Save chat config
     chat_config.save()
+    _invalidate_conversations_cache()
 
     return conversation_id
 
